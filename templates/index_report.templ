@@ -8,32 +8,32 @@ import (
 
 const indexStatic1 = `<style>
       :root {
-        --bg: #f7f7f9;
-        --surface: #fff;
-        --border: #ddd;
-        --text: #1a1a1a;
-        --muted: #555;
-        --th: #f2f2f4;
-        --row-border: #ececec;
-        --metric: #fafafa;
-        --metric-border: #e6e6e6;
-        --pre: #f5f5f5;
-        --link: #1a6fb5;
-        --sidebar: #ebebef;
+        --bg: #eff1f5;
+        --surface: #e6e9ef;
+        --border: #acb0be;
+        --text: #4c4f69;
+        --muted: #5c5f77;
+        --th: #ccd0da;
+        --row-border: #bcc0cc;
+        --metric: #e6e9ef;
+        --metric-border: #bcc0cc;
+        --pre: #dce0e8;
+        --link: #1e66f5;
+        --sidebar: #dce0e8;
       }
       [data-theme="dark"] {
-        --bg: #18181b;
-        --surface: #27272a;
-        --border: #3f3f46;
-        --text: #e4e4e7;
-        --muted: #a1a1aa;
-        --th: #333;
-        --row-border: #3f3f46;
-        --metric: #333;
-        --metric-border: #52525b;
-        --pre: #1e1e21;
-        --link: #60a5fa;
-        --sidebar: #1f1f22;
+        --bg: #1e1e2e;
+        --surface: #313244;
+        --border: #585b70;
+        --text: #cdd6f4;
+        --muted: #a6adc8;
+        --th: #45475a;
+        --row-border: #585b70;
+        --metric: #45475a;
+        --metric-border: #6c7086;
+        --pre: #181825;
+        --link: #89b4fa;
+        --sidebar: #181825;
       }
       * {
         box-sizing: border-box;
@@ -79,6 +79,8 @@ const indexStatic1 = `<style>
         display: flex;
         justify-content: space-between;
         align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
         padding: 12px 14px;
         border-bottom: 1px solid var(--border);
         font-weight: 700;
@@ -351,14 +353,6 @@ const indexStatic2 = `<script>
         button.setAttribute("aria-expanded",String(!expanded));
         button.closest(".exercise-card").querySelector(".table-scroll").hidden=expanded;
       }
-      function toggleTheme(){
-        var n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
-        document.documentElement.setAttribute('data-theme',n);
-        try{localStorage.setItem('theme',n);}catch(e){}
-        document.getElementById('theme-toggle').textContent=n==='dark'?'☀️':'🌙';
-      }
-      document.getElementById('theme-toggle').textContent=
-        document.documentElement.getAttribute('data-theme')==='dark'?'☀️':'🌙';
       (function(){
         var h=location.hash.slice(1)||'summary';
         nav(h,document.querySelector('[href="#'+h+'"]'));
@@ -377,7 +371,7 @@ templ IndexReport(data models.SPAData) {
 			<meta name="viewport" content="width=device-width,initial-scale=1"/>
 			<title>Test Results</title>
 			@components.ThemeInit()
-			<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+			@templ.Raw(chartScript)
 			@templ.Raw(indexStatic1)
 		</head>
 		<body>
@@ -403,6 +397,7 @@ templ IndexReport(data models.SPAData) {
 				</nav>
 			</div>
 			<div id="main">
+				@components.ReportMascot()
 				<div id="summary" class="page">
 					<h1>Summary by Exercise</h1>
 					<div class="card">

@@ -413,3 +413,27 @@ func TestStatusRevisionTracksPublishedReportsWithoutLoadingResults(t *testing.T)
 		t.Fatal("database change did not change revision")
 	}
 }
+
+func TestStatusFragmentAndLocalLibraries(t *testing.T) {
+	s := testServer(t)
+	s.status.Running = true
+	s.status.Progress = models.RunProgress{TotalUnits: 4, CompletedUnits: 2, Activity: `<script>alert("x")</script>`}
+	for _, path := range []string{"/static/htmx.min.js", "/static/alpine.min.js"} {
+		w := httptest.NewRecorder()
+		s.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "http://localhost"+path, nil))
+		if w.Code != http.StatusOK || !strings.HasPrefix(w.Header().Get("Content-Type"), "text/javascript") || w.Body.Len() < 1000 {
+			t.Fatalf("%s: status %d, content type %q, length %d", path, w.Code, w.Header().Get("Content-Type"), w.Body.Len())
+		}
+	}
+	w := httptest.NewRecorder()
+	s.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "http://localhost/fragments/status", nil))
+	body := w.Body.String()
+	if w.Code != http.StatusOK || !strings.Contains(body, "50%") || !strings.Contains(body, "data-status=") || strings.Contains(body, `<script>alert`) {
+		t.Fatalf("status fragment: %d %s", w.Code, body)
+	}
+	w = httptest.NewRecorder()
+	s.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "http://example.com/fragments/status", nil))
+	if w.Code != http.StatusForbidden {
+		t.Fatalf("foreign fragment request: %d", w.Code)
+	}
+}

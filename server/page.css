@@ -1,30 +1,41 @@
+/* Catppuccin Latte and Mocha, expressed as semantic UI roles. */
 :root {
-  color-scheme:light;
-  --bg:#f4f6fa;
-  --surface:#fff;
-  --text:#1d2736;
-  --border:#dbe1ea;
-  --control:#edf2f9;
-  --input-border:#aab6c7;
-  --drop-active:#e1ecff;
-  --muted:#536275;
-  --row-border:#eee;
-  --link:#205bb1;
-  --error:#a51e2d
+  color-scheme: light;
+  --bg: #eff1f5;
+  --surface: #e6e9ef;
+  --sidebar: #dce0e8;
+  --text: #4c4f69;
+  --border: #bcc0cc;
+  --control: #ccd0da;
+  --input-border: #8c8fa1;
+  --drop-active: #dce6f8;
+  --muted: #5c5f77;
+  --row-border: #ccd0da;
+  --link: #174ea6;
+  --accent: #1e66f5;
+  --accent-text: #fff;
+  --focus: #174ea6;
+  --error: #a31237;
+  --success: #287043;
 }
 [data-theme="dark"] {
-  color-scheme:dark;
-  --bg:#18181b;
-  --surface:#27272a;
-  --text:#e4e4e7;
-  --border:#3f3f46;
-  --control:#333;
-  --input-border:#71717a;
-  --drop-active:#243a59;
-  --muted:#a1a1aa;
-  --row-border:#3f3f46;
-  --link:#60a5fa;
-  --error:#ff8995
+  color-scheme: dark;
+  --bg: #1e1e2e;
+  --surface: #181825;
+  --sidebar: #11111b;
+  --text: #cdd6f4;
+  --border: #45475a;
+  --control: #313244;
+  --input-border: #7f849c;
+  --drop-active: #313b54;
+  --muted: #bac2de;
+  --row-border: #45475a;
+  --link: #89b4fa;
+  --accent: #89b4fa;
+  --accent-text: #11111b;
+  --focus: #89b4fa;
+  --error: #f38ba8;
+  --success: #a6e3a1;
 }
 body {
   font:16px system-ui,sans-serif;
@@ -93,18 +104,17 @@ button:disabled {
   opacity:.65
 }
 button.primary {
-  background:#235db8;
-  color:#fff;
-  border:1px solid #235db8;
+  background:var(--accent);
+  color:var(--accent-text);
+  border:1px solid var(--accent);
   font-weight:700
 }
 button.primary:hover {
-  background:#19499a;
-  border-color:#19499a
+  filter:brightness(.9)
 }
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,
 textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible {
-  outline:3px solid #2f80ed;
+  outline:3px solid var(--focus);
   outline-offset:2px
 }
 .row {
@@ -236,11 +246,11 @@ a {
   border-radius:99px
 }
 .progress-track::-webkit-progress-value {
-  background:linear-gradient(90deg,#3c7dd8,#6ca9ee);
+  background:var(--accent);
   border-radius:99px
 }
 .progress-track::-moz-progress-bar {
-  background:linear-gradient(90deg,#3c7dd8,#6ca9ee);
+  background:var(--accent);
   border-radius:99px
 }
 .progress-meta,.progress-activity {
@@ -448,3 +458,73 @@ body.report-open main {
     height:44px
   }
 }
+
+/* Keep the report list independently scrollable while progress stays visible. */
+@media (min-width: 701px) {
+  aside {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  aside nav {
+    flex: 1 1 auto;
+    min-height: 3rem;
+    overflow: auto;
+  }
+  aside > .progress-card {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow: auto;
+    margin-bottom: 14px;
+  }
+  aside > h2 { flex: none; margin-top: .5rem; margin-bottom: .5rem; }
+  aside > p.error:empty { display: none; }
+}
+.report-row {
+  height: auto;
+  min-height: 24px;
+  border-left: 3px solid transparent;
+}
+.report-row a {
+  height: auto;
+  min-height: 24px;
+  line-height: 24px;
+}
+.report-row.active { border-left-color: var(--accent); }
+.report-row .rerun { opacity: 0; }
+.report-row:hover .rerun, .report-row:focus-within .rerun { opacity: 1; }
+@media (pointer: coarse) {
+  .report-row .rerun { opacity: 1; }
+  .report-row a { line-height: 24px; }
+}
+.summary-table th, .summary-table td { padding: .3rem .5rem; line-height: 1.25; }
+.summary-table tbody tr:hover { background: var(--control); }
+.summary-table td:first-child { overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; animation-duration: 0s !important; }
+}
+
+.setup-disclosure > summary {
+  cursor: pointer;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.setup-disclosure[open] > summary { margin-bottom: 1rem; }
+.run-snapshot {
+  margin-top: 1rem;
+  padding: .75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.run-snapshot h3 { margin: 0 0 .5rem; font-size: 1rem; }
+.run-snapshot pre { margin: 0; overflow-wrap: anywhere; font: inherit; font-size: .9rem; }
+.pass-rate { display: inline-flex; align-items: center; gap: .5rem; white-space: nowrap; }
+.pass-rate progress { width: 5rem; height: .55rem; accent-color: var(--success); }
+
+.setup-heading { display:flex; align-items:center; gap:1rem; }
+.setup-heading .wide { flex:1; min-width:0; }
+
+.setup-heading .report-mascot { flex-shrink: 0; }
+@media (max-width: 700px) { .setup-heading { flex-wrap: wrap; } }

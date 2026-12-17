@@ -1,21 +1,3 @@
-function toggleTheme() {
-  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
-  try {
-    localStorage.setItem('theme', next);
-  } catch (e) {
-  }
-  updateThemeButton();
-}
-function updateThemeButton() {
-  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-  const button = document.getElementById('theme-toggle');
-  if (!button) return;
-  button.textContent = dark ? '☀️' : '🌙';
-  button.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-  button.setAttribute('aria-pressed', dark ? 'true' : 'false');
-}
-updateThemeButton();
 const $ = id => document.getElementById(id);
 const err = e => {
   $('message').textContent = e.message || String(e);
@@ -78,6 +60,7 @@ function addStudent(path) {
   row.append(details);
   $('students').append(row);
   updateEffective();
+  updateSnapshot();
 }
 function buildFor(row) {
   const opt = row.querySelector('.opt').value;
@@ -126,6 +109,7 @@ document.querySelectorAll('[data-browse]').forEach(button => {
         const selected = await response.json();
         $(button.dataset.browse).value = selected.path;
         if (button.dataset.browse === 'tests') await loadExercises();
+        updateSnapshot();
       }
     } catch (e) {
       err(e);
@@ -262,55 +246,90 @@ async function loadExercises() {
       container.append(row);
     }
     loadedTestsPath = path;
+    updateSnapshot();
   } catch (e) {
     if (requestNumber !== exerciseRequest) return;
     $('selection').textContent = 'Could not load exercises.';
+    updateSnapshot();
     err(e);
   }
 }
+// The review and the request are derived from the same selection state.
+function selectedRun(singleStudent) {
+  const exercises = {};
+  const rows = [...document.querySelectorAll('.exercise-selection')].filter(
+      row => !row.querySelector('.exercise-check').disabled);
+  let selectedCount = 0;
+  let allSelected = rows.length > 0;
+  for (const row of rows) {
+    const cases = [...row.querySelectorAll('.case-check')];
+    const selected = cases.filter(item => item.checked).map(item => item.value);
+    if (selected.length) {
+      exercises[row.dataset.exercise] = selected.length === cases.length ? [] : selected;
+      selectedCount += selected.length;
+    }
+    if (selected.length !== cases.length) allSelected = false;
+  }
+  const timeout = Number($('timeout').value);
+  const students = [...document.querySelectorAll('.student')]
+                       .filter(x => singleStudent ? x.dataset.path === singleStudent :
+                                                   x.querySelector('input[type=checkbox]').checked)
+                       .map(x => ({Path: x.dataset.path, Build: buildFor(x)}));
+  return {
+    payload: {
+      TestsFolder: $('tests').value.trim(),
+      Students: students,
+      Incremental: $('incremental').checked,
+      Selection: {Exercises: allSelected ? {} : exercises},
+      Timeout: timeout * 1000000000,
+      Build: {
+        Standard: $('standard').value,
+        Optimization: $('optimization').value,
+        Extra: flags($('extra').value)
+      }
+    }, selectedCount, allSelected, timeout
+  };
+}
+function updateSnapshot() {
+  const {payload, selectedCount, allSelected, timeout} = selectedRun();
+  const build = payload.Build;
+  const lines = [
+    `Tests folder: ${payload.TestsFolder || 'Not selected'}`,
+    `Students: ${payload.Students.length ? payload.Students.map(s => s.Path).join(', ') : 'None selected'}`,
+    `Tests: ${!loadedTestsPath || loadedTestsPath !== payload.TestsFolder ? 'Scan a tests folder' :
+        !selectedCount ? 'None selected' : allSelected ? 'All exercises and input files' :
+        Object.entries(payload.Selection.Exercises).map(([exercise, cases]) =>
+          `Exercise ${exercise}: ${cases.length ? cases.join(', ') : 'all input files'}`).join('; ')}`,
+    `Build: ${build.Standard}, ${build.Optimization || 'compiler default'}, flags: ${build.Extra.join(' ') || 'none'}`,
+    `Timeout: ${Number.isInteger(timeout) && timeout >= 1 && timeout <= 86400 ? timeout + ' seconds' : 'Invalid'}`,
+    `Incremental: ${payload.Incremental ? 'On' : 'Off'}`
+  ];
+  for (const student of payload.Students) {
+    const override = student.Build;
+    if (override.Standard || override.Optimization || override.Extra !== null) {
+      lines.push(`Override for ${student.Path}: standard ${override.Standard || 'inherit'}, ` +
+          `optimization ${override.Optimization || 'inherit'}, flags ` +
+          `${override.Extra === null ? 'inherit' : override.Extra.join(' ') || 'none'}`);
+    }
+  }
+  $('run-snapshot').textContent = lines.join('\n');
+}
+document.addEventListener('input', updateSnapshot);
+document.addEventListener('change', updateSnapshot);
 async function runStudents(singleStudent) {
   try {
     $('message').textContent = '';
-    if (!loadedTestsPath || loadedTestsPath !== $('tests').value.trim())
+    const {payload, selectedCount, timeout} = selectedRun(singleStudent);
+    updateSnapshot();
+    if (!loadedTestsPath || loadedTestsPath !== payload.TestsFolder)
       throw new Error('Choose a valid tests folder first.');
-    const exercises = {};
-    const rows = [...document.querySelectorAll('.exercise-selection')].filter(
-        row => !row.querySelector('.exercise-check').disabled);
-    let selectedCount = 0;
-    let allSelected = rows.length > 0;
-    for (const row of rows) {
-      const cases = [...row.querySelectorAll('.case-check')];
-      const selected = cases.filter(item => item.checked).map(item => item.value);
-      if (selected.length > 0) {
-        exercises[row.dataset.exercise] = selected.length === cases.length ? [] : selected;
-        selectedCount += selected.length;
-      }
-      if (selected.length !== cases.length) allSelected = false;
-    }
     if (!selectedCount) throw new Error('Select at least one exercise or input file.');
-    const timeout = Number($('timeout').value);
     if (!Number.isInteger(timeout) || timeout < 1 || timeout > 86400)
       throw new Error('Timeout must be between 1 and 86400 seconds.');
-    const students = [...document.querySelectorAll('.student')]
-                         .filter(
-                             x => singleStudent ? x.dataset.path === singleStudent :
-                                                  x.querySelector('input[type=checkbox]').checked)
-                         .map(x => ({Path: x.dataset.path, Build: buildFor(x)}));
     await request('/api/run', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({
-        TestsFolder: loadedTestsPath,
-        Students: students,
-        Incremental: $('incremental').checked,
-        Selection: {Exercises: allSelected ? {} : exercises},
-        Timeout: timeout * 1000000000,
-        Build: {
-          Standard: $('standard').value,
-          Optimization: $('optimization').value,
-          Extra: flags($('extra').value)
-        }
-      })
+      body: JSON.stringify(payload)
     });
     refreshStatus();
   } catch (e) {
@@ -318,23 +337,63 @@ async function runStudents(singleStudent) {
     err(e);
   }
 }
+updateSnapshot();
 $('run').onclick = () => runStudents();
 
 let activeReport = '';
+function studentReportID(name) {
+  return name.trim().replaceAll(' ', '_').replaceAll('/', '_') || 'student';
+}
+function reportStudentID(url) {
+  const parsed = new URL(url, window.location.href);
+  if ((parsed.pathname === '/reports' || parsed.pathname === '/static/index.html' ||
+       parsed.pathname === '/static/') && parsed.hash) {
+    try { return decodeURIComponent(parsed.hash.slice(1)); } catch (_) { return ''; }
+  }
+  const match = parsed.pathname.match(/^\/static\/([^/]+)\/report\.html$/);
+  if (match) {
+    try { return decodeURIComponent(match[1]); } catch (_) { return ''; }
+  }
+  return '';
+}
 function markActiveReport() {
-  document.querySelectorAll('.report-row')
-      .forEach(
-          row => row.classList.toggle(
-              'active', row.querySelector('a').getAttribute('href') === activeReport));
+  const studentID = reportStudentID(activeReport);
+  document.querySelectorAll('.report-row').forEach(row => {
+    const active = !$('report-panel').hidden &&
+        (row.querySelector('a').getAttribute('href') === activeReport ||
+         (studentID && row.dataset.studentId === studentID));
+    row.classList.toggle('active', !!active);
+    const link = row.querySelector('a');
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+}
+function syncFrameLocation() {
+  try {
+    const url = new URL($('report-frame').contentWindow.location.href);
+    if (url.origin !== window.location.origin) return;
+    activeReport = url.pathname + url.search + url.hash;
+    markActiveReport();
+  } catch (_) {
+    // Cross-origin frames are not inspectable.
+  }
 }
 $('report-frame').addEventListener('load', () => {
   try {
-    const url = new URL($('report-frame').contentWindow.location.href);
-    if (url.origin !== window.location.origin || url.pathname === 'blank') return;
-    activeReport = url.pathname + url.search + url.hash;
-    markActiveReport();
-  } catch (e) {
-    // A cross-origin report cannot be inspected.
+    const frame = $('report-frame').contentWindow;
+    if (frame.location.origin !== window.location.origin) return;
+    // The combined report uses replaceState, which does not emit hashchange.
+    const replace = frame.history.replaceState;
+    frame.history.replaceState = function(...args) {
+      const result = replace.apply(this, args);
+      syncFrameLocation();
+      return result;
+    };
+    frame.addEventListener('hashchange', syncFrameLocation);
+    frame.addEventListener('popstate', syncFrameLocation);
+    syncFrameLocation();
+  } catch (_) {
+    // Cross-origin frames are not inspectable.
   }
 });
 function showReport(url) {
@@ -349,7 +408,7 @@ $('show-setup').onclick = () => {
   $('report-panel').hidden = true;
   $('setup').hidden = false;
   document.body.classList.remove('report-open');
-  document.querySelectorAll('.report-row.active').forEach(row => row.classList.remove('active'));
+  markActiveReport();
 };
 $('show-summary').onclick = event => {
   event.preventDefault();
@@ -382,7 +441,7 @@ async function results() {
       new Map((data || []).map(item => [item.StudentName || item.ID, JSON.stringify(item)]));
   const activeStudent = (data || []).find(item => {
     const name = item.StudentName || item.ID;
-    const staticName = name.trim().replaceAll(' ', '_');
+    const staticName = studentReportID(name);
     return '/reports/' + encodeURIComponent(name) === activeReport ||
         '/static/' + encodeURIComponent(staticName) + '/report.html' === activeReport;
   });
@@ -390,11 +449,12 @@ async function results() {
       previousResults.has(activeStudent.StudentName || activeStudent.ID) &&
       previousResults.get(activeStudent.StudentName || activeStudent.ID) !==
           currentResults.get(activeStudent.StudentName || activeStudent.ID);
+  const activePath = new URL(activeReport || '/', window.location.href).pathname;
   if (!$('report-panel').hidden &&
       (changedActive ||
        (resultSignature &&
-        (activeReport === '/reports' || activeReport === '/static/index.html' ||
-         activeReport === '/static/summary/' || activeReport === '/static/summary/index.html')))) {
+        ['/reports', '/static/', '/static/index.html', '/static/summary/',
+         '/static/summary/index.html'].includes(activePath)))) {
     $('report-frame').src = activeReport;
   }
   previousResults = currentResults;
@@ -405,16 +465,15 @@ async function results() {
   const byName = new Set();
   for (const item of data || []) {
     const name = item.StudentName || item.ID;
-    byName.add(name.trim().replaceAll(' ', '_'));
+    byName.add(studentReportID(name));
     const row = document.createElement('div');
     row.className = 'report-row';
+    row.dataset.studentId = studentReportID(name);
     const link = document.createElement('a');
     link.href = '/reports/' + encodeURIComponent(name);
     link.textContent = name;
     link.addEventListener('click', handleReportClick);
     row.append(link);
-    row.classList.toggle(
-        'active', !$('report-panel').hidden && link.getAttribute('href') === activeReport);
     if (item.StudentPath) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -434,25 +493,46 @@ async function results() {
     if (byName.has(name)) continue;
     const row = document.createElement('div');
     row.className = 'report-row';
+    row.dataset.studentId = studentReportID(name);
     const link = document.createElement('a');
     link.href = '/static/' + encodeURIComponent(name) + '/report.html';
     link.textContent = name;
     link.addEventListener('click', handleReportClick);
     row.append(link);
-    row.classList.toggle(
-        'active', !$('report-panel').hidden && link.getAttribute('href') === activeReport);
     container.append(row);
   }
   if (!container.hasChildNodes()) container.textContent = 'No saved results yet.';
+  markActiveReport();
 }
 function appendRow(body, values) {
   const row = document.createElement('tr');
   for (const value of values) {
     const cell = document.createElement('td');
-    cell.textContent = String(value ?? 0);
+    if (value instanceof Node) cell.append(value);
+    else cell.textContent = String(value ?? 0);
     row.append(cell);
   }
   body.append(row);
+}
+function passRate(student) {
+  const total = Number(student.Total) || 0;
+  const passed = Number(student.Passed) || 0;
+  const container = document.createElement('span');
+  container.className = 'pass-rate';
+  if (total <= 0) {
+    container.textContent = 'No tests';
+    return container;
+  }
+  const percent = Math.round(passed * 100 / total);
+  const label = `${passed}/${total} (${percent}%)`;
+  const text = document.createElement('span');
+  text.textContent = label;
+  const bar = document.createElement('progress');
+  bar.max = total;
+  bar.value = passed;
+  bar.setAttribute('aria-label', `Pass rate: ${label}`);
+  container.append(text, bar);
+  return container;
 }
 function renderSummary(data) {
   const students = data.students || [];
@@ -470,7 +550,7 @@ function renderSummary(data) {
                                     .length,
                             0);
     appendRow(studentTable, [
-      student.StudentName, student.Total, student.Passed, student.Failed, student.CompileFails,
+      student.StudentName, student.Total, student.Passed, passRate(student), student.Failed, student.CompileFails,
       student.RuntimeFails, student.DiffFails, missing
     ]);
   }
@@ -485,39 +565,19 @@ function renderSummary(data) {
 let lastResultsRevision;
 let pollTimer;
 let pollRunning = false;
-function renderProgress(status) {
-  const progress = status.progress || {};
-  const total = progress.total_units || 0;
-  const done = Math.min(progress.completed_units || 0, total);
-  const students = progress.total_students || 0;
-  const completedStudents = progress.completed_students || 0;
-  const percent = total ? Math.round(done * 100 / total) : 0;
-  $('progress-bar').max = total || 1;
-  $('progress-bar').value = done;
-  $('progress-percent').textContent = `${percent}%`;
-  $('progress-label').textContent = status.running ?
-      (total && done === total ? 'Finishing reports' : 'Running') :
-      (status.error ? 'Run failed' :
-           total    ? 'Completed' :
-                      'Ready');
-  let counts = `${done} / ${total} steps · ${completedStudents} / ${students} students · ${
-      progress.executed_cases || 0} run · ${progress.cached_cases || 0} cached`;
-  if (status.running && status.started_at) {
-    const elapsed = Math.max(0, Math.floor((Date.now() - Date.parse(status.started_at)) / 1000));
-    if (Number.isFinite(elapsed)) counts += ` · ${elapsed}s`;
-  }
-  $('progress-counts').textContent = counts;
-  $('progress-activity').textContent =
-      progress.activity || (status.running ? 'Preparing run…' : 'No run in progress.');
-  $('progress-log').textContent = (status.messages || []).join('\n');
-}
 async function refreshStatus() {
   if (pollRunning) return;
   clearTimeout(pollTimer);
   pollRunning = true;
   try {
-    const status = await request('/api/status');
-    renderProgress(status);
+    // Mark the previous response as stale so an HTTP error cannot be mistaken
+    // for a successful refresh when HTMX leaves the existing markup in place.
+    $('progress-body').querySelector('[data-status]')?.removeAttribute('data-status');
+    await htmx.ajax('GET', '/fragments/status', {target: '#progress-body', swap: 'innerHTML'});
+    const fragment = $('progress-body').querySelector('[data-status]');
+    if (!fragment) throw new Error('Could not refresh run status');
+    const status = JSON.parse(fragment.dataset.status);
+    $('progress-log').textContent = (status.messages || []).join('\n');
     $('run').disabled = status.running;
     if (status.error) $('message').textContent = status.error;
     if (lastResultsRevision !== status.results_revision) {

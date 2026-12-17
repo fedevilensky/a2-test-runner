@@ -1,0 +1,40 @@
+metadata:
+  generated: "2026-12-17"
+  source_spec: "docs/UI_MODERNIZATION_PROPOSALS.md"
+  target_plan: "docs/ui-modernization/plan.md"
+  notes: "Requirement IDs are plan-local labels derived from the proposal and user clarifications."
+summary:
+  total_requirements: 11
+  covered_requirements: 11
+  missing_requirements: 0
+  coverage_percentage: 100.0
+requirements:
+  - req_id: "REQ-01"
+    plan_items: ["2.1", "2.2", "5.2"]
+  - req_id: "REQ-02"
+    plan_items: ["3.1", "3.2", "8.2"]
+  - req_id: "REQ-03"
+    plan_items: ["3.2", "6.1", "6.2", "8.2"]
+  - req_id: "REQ-04"
+    plan_items: ["4.1", "4.2", "8.2"]
+  - req_id: "REQ-05"
+    plan_items: ["1.1", "2.2", "3.2", "4.1", "4.2", "6.2", "8.1", "8.2"]
+  - req_id: "REQ-06"
+    plan_items: ["5.1", "5.2", "8.2"]
+  - req_id: "REQ-07"
+    plan_items: ["1.2", "6.1", "6.2", "8.1"]
+  - req_id: "REQ-08"
+    plan_items: ["1.1", "7.1", "8.1", "8.2"]
+  - req_id: "REQ-09"
+    plan_items: ["7.2"]
+  - req_id: "REQ-10"
+    plan_items: ["1.2", "2.1", "2.2", "3.1", "4.1", "5.1", "5.2", "8.2"]
+  - req_id: "REQ-11"
+    plan_items: ["1.1", "8.1", "8.2"]
+missing_requirements: []
+orphan_plan_items: []
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "The proposal has no original REQ identifiers; IDs in this plan are derived for traceability."

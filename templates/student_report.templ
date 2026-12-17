@@ -8,30 +8,30 @@ import (
 
 const studentStatic1 = `<style>
       :root {
-        --bg: #f7f7f9;
-        --surface: #fff;
-        --border: #ddd;
-        --text: #1a1a1a;
-        --muted: #555;
-        --th: #f2f2f4;
-        --row-border: #ececec;
-        --metric: #fafafa;
-        --metric-border: #e6e6e6;
-        --pre: #f5f5f5;
-        --link: #1a6fb5;
+        --bg: #eff1f5;
+        --surface: #e6e9ef;
+        --border: #acb0be;
+        --text: #4c4f69;
+        --muted: #5c5f77;
+        --th: #ccd0da;
+        --row-border: #bcc0cc;
+        --metric: #e6e9ef;
+        --metric-border: #bcc0cc;
+        --pre: #dce0e8;
+        --link: #1e66f5;
       }
       [data-theme="dark"] {
-        --bg: #18181b;
-        --surface: #27272a;
-        --border: #3f3f46;
-        --text: #e4e4e7;
-        --muted: #a1a1aa;
-        --th: #333;
-        --row-border: #3f3f46;
-        --metric: #333;
-        --metric-border: #52525b;
-        --pre: #1e1e21;
-        --link: #60a5fa;
+        --bg: #1e1e2e;
+        --surface: #313244;
+        --border: #585b70;
+        --text: #cdd6f4;
+        --muted: #a6adc8;
+        --th: #45475a;
+        --row-border: #585b70;
+        --metric: #45475a;
+        --metric-border: #6c7086;
+        --pre: #181825;
+        --link: #89b4fa;
       }
       body {
         font-family: "Helvetica Neue", Arial, sans-serif;
@@ -240,22 +240,6 @@ const studentStatic2 = `<script>
         button.closest(".exercise-card").querySelector(".table-scroll").hidden =
           expanded;
       }
-      function toggleTheme() {
-        var n =
-          document.documentElement.getAttribute("data-theme") === "dark"
-            ? "light"
-            : "dark";
-        document.documentElement.setAttribute("data-theme", n);
-        try {
-          localStorage.setItem("theme", n);
-        } catch (e) {}
-        document.getElementById("theme-toggle").textContent =
-          n === "dark" ? "\u2600\ufe0f" : "\ud83c\udf19";
-      }
-      document.getElementById("theme-toggle").textContent =
-        document.documentElement.getAttribute("data-theme") === "dark"
-          ? "\u2600\ufe0f"
-          : "\ud83c\udf19";
     </script>`
 
 templ StudentReportPage(data models.StudentReportData) {
@@ -265,7 +249,7 @@ templ StudentReportPage(data models.StudentReportData) {
 			<meta charset="utf-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1"/>
 			<title>Test Report - { data.StudentName }</title>
-			<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+			@templ.Raw(chartScript)
 			@components.ThemeInit()
 			@templ.Raw(studentStatic1)
 		</head>
@@ -290,6 +274,7 @@ templ StudentReportPage(data models.StudentReportData) {
 					<a href={ templ.SafeURL(data.NextPath) }>{ data.NextName } &#8594;</a>
 				}
 				<a href={ templ.SafeURL(data.SummaryPath) }>Summary &#8594;</a>
+				@components.ReportMascot()
 				@components.ThemeButton()
 			</nav>
 			<h1>Student Report: { data.StudentName }</h1>

@@ -1,0 +1,46 @@
+package server
+
+import (
+	"fmt"
+	"time"
+)
+
+templ statusView(current status, data string) {
+	{{
+		p := current.Progress
+		total := max(p.TotalUnits, 0)
+		done := max(0, min(p.CompletedUnits, total))
+		percent := 0
+		if total > 0 {
+			percent = done * 100 / total
+		}
+		label := "Ready"
+		if current.Running {
+			label = "Running"
+			if total > 0 && done == total {
+				label = "Finishing reports"
+			}
+		} else if current.Error != "" {
+			label = "Run failed"
+		} else if total > 0 {
+			label = "Completed"
+		}
+		activity := p.Activity
+		if activity == "" {
+			activity = "No run in progress."
+			if current.Running {
+				activity = "Preparing run…"
+			}
+		}
+		counts := fmt.Sprintf("%d / %d steps · %d / %d students · %d run · %d cached", done, total, p.CompletedStudents, p.TotalStudents, p.ExecutedCases, p.CachedCases)
+		if current.Running && !current.StartedAt.IsZero() {
+			counts += fmt.Sprintf(" · %ds", max(0, int(time.Since(current.StartedAt).Seconds())))
+		}
+	}}
+	<div data-status={ data }>
+		<div class="progress-top"><span id="progress-label">{ label }</span><span id="progress-percent">{ fmt.Sprintf("%d%%", percent) }</span></div>
+		<progress class="progress-track" id="progress-bar" max={ fmt.Sprint(max(total, 1)) } value={ fmt.Sprint(done) } aria-label="Run progress"></progress>
+		<div class="progress-meta" id="progress-counts">{ counts }</div>
+		<p class="progress-activity" id="progress-activity" aria-live="polite">{ activity }</p>
+	</div>
+}

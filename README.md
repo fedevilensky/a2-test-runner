@@ -141,7 +141,9 @@ and scan the tests folder before rerunning.
 Choose whole exercises or expand them to select individual input files. A partial
 rerun retains results for unselected exercises and cases. The sidebar stays
 available during a run, showing progress and each completed student's report.
-Its rerun button runs that student with the current selection and settings.
+Its rerun button runs that student with the current selection and settings. Setup
+sections can be expanded on the same page; the run review reflects the current
+selection and build settings.
 
 ## Output
 
@@ -155,6 +157,12 @@ Both modes save results and generate HTML reports in `test-results` by default:
 Running a student again replaces that student's saved results; a partial rerun
 replaces only selected exercises or cases. Reports can be regenerated from the
 database. Student folders whose names map to the same report path are rejected.
+Each report embeds its chart code and can be opened offline; keep the report
+directory together for links between reports. Chart.js 4.4.7 is bundled under
+the MIT license (see `templates/vendor/CHARTJS-LICENSE.md`). The local UI bundles
+HTMX and Alpine.js; their licenses are in `server/vendor/`. The mascot is a
+ChatGPT-generated adaptation of the [Go gopher by Renee French](https://go.dev/blog/gopher),
+used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 Each test case includes:
 

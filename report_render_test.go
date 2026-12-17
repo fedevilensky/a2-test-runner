@@ -69,7 +69,7 @@ func TestReportComponents(t *testing.T) {
 				t.Fatal(err)
 			}
 			var content strings.Builder
-			foundChart, foundDiff := false, false
+			foundChart, foundDiff, foundChartJS, foundMascot := false, false, false, false
 			var walk func(*html.Node)
 			walk = func(n *html.Node) {
 				if n.Type == html.TextNode && n.Parent != nil &&
@@ -78,13 +78,22 @@ func TestReportComponents(t *testing.T) {
 				}
 				if n.Type == html.ElementNode {
 					if n.Data == "script" {
+						if n.FirstChild != nil && strings.Contains(n.FirstChild.Data, "Chart.js v4.4.7") {
+							foundChartJS = true
+						}
 						for _, a := range n.Attr {
+							if a.Key == "src" {
+								t.Errorf("external script dependency: %s", a.Val)
+							}
 							if a.Key == "data-injected" {
 								t.Error("injected script")
 							}
 						}
 					}
 					for _, a := range n.Attr {
+						if n.Data == "img" && a.Key == "src" && strings.HasPrefix(a.Val, "data:image/png;base64,") {
+							foundMascot = true
+						}
 						if a.Key == "class" && strings.Contains(a.Val, "diff-removed") {
 							foundDiff = true
 						}
@@ -102,6 +111,12 @@ func TestReportComponents(t *testing.T) {
 				}
 			}
 			walk(doc)
+			if !foundMascot || !strings.Contains(content.String(), "Renee French") {
+				t.Error("report lacks embedded mascot or attribution")
+			}
+			if tc.chart && !foundChartJS {
+				t.Error("standalone report lacks embedded Chart.js")
+			}
 			if tc.chart && (!strings.Contains(content.String(), "<expected>") ||
 				!strings.Contains(content.String(), "<actual>") || !foundChart || !foundDiff) {
 				t.Fatalf("missing escaped output, diff, or chart: chart=%v diff=%v text=%q",

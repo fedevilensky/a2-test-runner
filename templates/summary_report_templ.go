@@ -16,22 +16,22 @@ import (
 
 const summaryStatic1 = `<style>
       :root {
-        --bg: #f7f7f9;
-        --surface: #fff;
-        --border: #ddd;
-        --text: #1a1a1a;
-        --th: #f2f2f4;
-        --row-border: #ececec;
-        --link: #1a6fb5;
+        --bg: #eff1f5;
+        --surface: #e6e9ef;
+        --border: #acb0be;
+        --text: #4c4f69;
+        --th: #ccd0da;
+        --row-border: #bcc0cc;
+        --link: #1e66f5;
       }
       [data-theme="dark"] {
-        --bg: #18181b;
-        --surface: #27272a;
-        --border: #3f3f46;
-        --text: #e4e4e7;
-        --th: #333;
-        --row-border: #3f3f46;
-        --link: #60a5fa;
+        --bg: #1e1e2e;
+        --surface: #313244;
+        --border: #585b70;
+        --text: #cdd6f4;
+        --th: #45475a;
+        --row-border: #585b70;
+        --link: #89b4fa;
       }
       body {
         font-family: "Helvetica Neue", Arial, sans-serif;
@@ -107,22 +107,6 @@ const summaryStatic2 = `<script>
         button.closest(".exercise-card").querySelector(".table-scroll").hidden =
           expanded;
       }
-      function toggleTheme() {
-        var n =
-          document.documentElement.getAttribute("data-theme") === "dark"
-            ? "light"
-            : "dark";
-        document.documentElement.setAttribute("data-theme", n);
-        try {
-          localStorage.setItem("theme", n);
-        } catch (e) {}
-        document.getElementById("theme-toggle").textContent =
-          n === "dark" ? "\u2600\ufe0f" : "\ud83c\udf19";
-      }
-      document.getElementById("theme-toggle").textContent =
-        document.documentElement.getAttribute("data-theme") === "dark"
-          ? "\u2600\ufe0f"
-          : "\ud83c\udf19";
     </script>`
 
 func SummaryReportPage(data models.SummaryReport) templ.Component {
@@ -158,6 +142,10 @@ func SummaryReportPage(data models.SummaryReport) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
+		templ_7745c5c3_Err = components.ReportMascot().Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
 		templ_7745c5c3_Err = components.ThemeButton().Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
@@ -169,7 +157,7 @@ func SummaryReportPage(data models.SummaryReport) templ.Component {
 		var templ_7745c5c3_Var2 string
 		templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.JoinStringErrs(data.GeneratedAt.String())
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/summary_report.templ`, Line: 146, Col: 64}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/summary_report.templ`, Line: 131, Col: 64}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var2))
 		if templ_7745c5c3_Err != nil {

@@ -67,6 +67,7 @@ func New(cfg Config) (*Server, error) {
 	s.mux.HandleFunc("GET /api/summary", s.summary)
 	s.mux.HandleFunc("GET /api/static-reports", s.staticReports)
 	s.mux.HandleFunc("GET /api/status", s.getStatus)
+	s.mux.HandleFunc("GET /fragments/status", s.statusFragment)
 	s.mux.HandleFunc("POST /api/upload", s.upload)
 	s.mux.HandleFunc("POST /api/run", s.run)
 	s.mux.HandleFunc("GET /reports", s.report)
@@ -81,6 +82,12 @@ func New(cfg Config) (*Server, error) {
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
 		_, _ = io.WriteString(w, appJS)
 	})
+	for path, asset := range map[string]string{"/static/htmx.min.js": htmxJS, "/static/alpine.min.js": alpineJS} {
+		s.mux.HandleFunc("GET "+path, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+			_, _ = io.WriteString(w, asset)
+		})
+	}
 	return s, nil
 }
 
@@ -317,13 +324,30 @@ func (s *Server) resultsRevision() string {
 	return fmt.Sprintf("%x", h.Sum(nil))
 }
 
-func (s *Server) getStatus(w http.ResponseWriter, _ *http.Request) {
+func (s *Server) currentStatus() status {
 	s.mu.Lock()
 	current := s.status
 	current.Messages = append([]string(nil), current.Messages...)
 	s.mu.Unlock()
 	current.ResultsRevision = s.resultsRevision()
-	jsonReply(w, current)
+	return current
+}
+
+func (s *Server) getStatus(w http.ResponseWriter, _ *http.Request) {
+	jsonReply(w, s.currentStatus())
+}
+
+func (s *Server) statusFragment(w http.ResponseWriter, r *http.Request) {
+	current := s.currentStatus()
+	data, err := json.Marshal(current)
+	if err != nil {
+		http.Error(w, "could not render status", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if err := statusView(current, string(data)).Render(r.Context(), w); err != nil {
+		return
+	}
 }
 
 func (s *Server) run(w http.ResponseWriter, r *http.Request) {

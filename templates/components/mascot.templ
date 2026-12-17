@@ -1,0 +1,9 @@
+package components
+
+// ReportMascot embeds the image so a copied report remains self-contained.
+templ ReportMascot() {
+    <figure class="report-mascot" style="display:flex;align-items:center;gap:6px;margin:0;font-size:10px;line-height:1.2">
+        <img src={ templ.SafeURL(mascotDataURL) } alt="" width="44" height="44" style="object-fit:contain"/>
+        <figcaption>Go gopher by <a href="https://go.dev/blog/gopher">Renee French</a><br/><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · adapted with ChatGPT</figcaption>
+    </figure>
+}

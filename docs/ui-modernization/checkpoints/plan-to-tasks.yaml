@@ -1,0 +1,66 @@
+metadata:
+  generated: "2026-12-17"
+  source_plan: "docs/ui-modernization/plan.md"
+  target_tasks: "docs/ui-modernization/plan.md"
+summary:
+  total_plan_items: 16
+  covered_plan_items: 16
+  missing_plan_items: 0
+  coverage_percentage: 100.0
+  total_tasks_generated: 16
+  orphan_tasks: 0
+phases:
+  - phase_id: "Phase-1"
+    items:
+      - item_id: "1.1"
+        tasks: ["T001"]
+      - item_id: "1.2"
+        tasks: ["T002"]
+  - phase_id: "Phase-2"
+    items:
+      - item_id: "2.1"
+        tasks: ["T003"]
+      - item_id: "2.2"
+        tasks: ["T004"]
+  - phase_id: "Phase-3"
+    items:
+      - item_id: "3.1"
+        tasks: ["T005"]
+      - item_id: "3.2"
+        tasks: ["T006"]
+  - phase_id: "Phase-4"
+    items:
+      - item_id: "4.1"
+        tasks: ["T007"]
+      - item_id: "4.2"
+        tasks: ["T008"]
+  - phase_id: "Phase-5"
+    items:
+      - item_id: "5.1"
+        tasks: ["T009"]
+      - item_id: "5.2"
+        tasks: ["T010"]
+  - phase_id: "Phase-6"
+    items:
+      - item_id: "6.1"
+        tasks: ["T011"]
+      - item_id: "6.2"
+        tasks: ["T012"]
+  - phase_id: "Phase-7"
+    items:
+      - item_id: "7.1"
+        tasks: ["T013"]
+      - item_id: "7.2"
+        tasks: ["T014"]
+  - phase_id: "Phase-8"
+    items:
+      - item_id: "8.1"
+        tasks: ["T015"]
+      - item_id: "8.2"
+        tasks: ["T016"]
+missing_plan_items: []
+orphan_tasks: []
+validation:
+  passed: true
+  errors: []
+  warnings: []

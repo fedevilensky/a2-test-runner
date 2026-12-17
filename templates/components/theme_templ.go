@@ -26,7 +26,30 @@ const themeInit = `<script>
               theme = "light";
           } catch (e) {}
         }
-        document.documentElement.setAttribute("data-theme", theme);
+        function applyTheme(value) {
+          if (value !== "light" && value !== "dark") return;
+          document.documentElement.setAttribute("data-theme", value);
+          var button = document.getElementById("theme-toggle");
+          if (button) {
+            var dark = value === "dark";
+            button.textContent = dark ? "☀️" : "🌙";
+            button.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+            button.setAttribute("aria-pressed", String(dark));
+          }
+        }
+        applyTheme(theme);
+        document.addEventListener("DOMContentLoaded", function () {
+          applyTheme(document.documentElement.getAttribute("data-theme"));
+          var button = document.getElementById("theme-toggle");
+          if (button) button.addEventListener("click", function () {
+            var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+            applyTheme(next);
+            try { localStorage.setItem("theme", next); } catch (e) {}
+          });
+        });
+        window.addEventListener("storage", function (event) {
+          if (event.key === "theme") applyTheme(event.newValue);
+        });
       })();
     </script>`
 
@@ -72,7 +95,7 @@ func ThemeButton() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<button type=\"button\" id=\"theme-toggle\" onclick=\"toggleTheme()\" aria-label=\"Switch to dark theme\" title=\"Switch theme\">🌙</button>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<button type=\"button\" id=\"theme-toggle\" aria-label=\"Switch to dark theme\" title=\"Switch theme\">🌙</button>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
