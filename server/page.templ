@@ -14,8 +14,9 @@ templ page() {
 			<script src="/app.js" defer></script>
 		</head>
 		<body>
+			<a class="skip-link" href="#main-content">Skip to main content</a>
 			<aside aria-label="Report index">
-				<h2>Test runner</h2>
+				<p class="sidebar-title">Test runner</p>
 				<button type="button" id="show-setup">Run setup</button>
 				<a href="#run-summary" id="show-summary" hidden>Results summary</a>
 				<nav aria-label="Saved reports">
@@ -43,7 +44,7 @@ templ page() {
 					<details><summary>Run log</summary><pre id="progress-log"></pre></details>
 				</div>
 			</aside>
-			<main>
+			<main id="main-content" tabindex="-1">
 				<div id="setup">
 					<div class="row"><h1 class="wide">Test runner</h1>@components.ThemeButton()</div>
 					<p class="muted">Run tests and browse saved results.</p>
@@ -65,16 +66,27 @@ templ testsSection() {
 	<section>
 		<h2>Tests folder</h2>
 		<div class="row">
-			<input class="wide" id="tests" type="text" placeholder="Path to tests folder"/>
+			<input
+				class="wide"
+				id="tests"
+				type="text"
+				aria-label="Path to tests folder"
+				placeholder="Path to tests folder"
+			/>
 			<button type="button" data-browse="tests">Choose folder</button>
 			<button id="scan-tests" type="button">Scan folder</button>
 		</div>
 		<div class="drop" id="tests-drop">
-			Drop a tests folder here or upload a copy:
-			<label>
-				<input id="tests-upload" type="file" webkitdirectory directory multiple/>
-				choose a folder to upload
-			</label>
+			<p>Drop a tests folder here or upload a copy:</p>
+			<label class="file-button" for="tests-upload">Choose a folder to upload</label>
+			<input
+				class="visually-hidden"
+				id="tests-upload"
+				type="file"
+				webkitdirectory
+				directory
+				multiple
+			/>
 		</div>
 	</section>
 }
@@ -96,11 +108,16 @@ templ studentsSection() {
 			<button id="add-student" type="button">Add</button>
 		</div>
 		<div class="drop" id="students-drop">
-			Drop student folders here or upload a copy:
-			<label>
-				<input id="students-upload" type="file" webkitdirectory directory multiple/>
-				choose a folder to upload
-			</label>
+				<p>Drop student folders here or upload a copy:</p>
+				<label class="file-button" for="students-upload">Choose a folder to upload</label>
+				<input
+					class="visually-hidden"
+					id="students-upload"
+					type="file"
+					webkitdirectory
+					directory
+					multiple
+				/>
 		</div>
 		<p class="muted">
 			Select the folders to run. Expand a student to override the global build settings.
@@ -139,7 +156,6 @@ templ buildSection() {
 				<textarea
 					id="extra"
 					rows="2"
-					style="width:100%;box-sizing:border-box"
 					placeholder="-Wall"
 				></textarea>
 			</div>
@@ -152,7 +168,7 @@ templ runSection() {
 		<h2>Run selection</h2>
 		<label for="timeout">Timeout per test (seconds)</label>
 		<input id="timeout" type="number" min="1" max="86400" step="1" value="30"/>
-		<label>
+		<label class="checkbox-label">
 			<input id="incremental" type="checkbox"/>
 			Reuse unchanged passing results (incremental run)
 		</label>
@@ -171,16 +187,17 @@ templ summarySection() {
 		<h3>Per student</h3>
 		<div class="table-scroll">
 			<table class="summary-table">
+				<caption>Test result counts for each student</caption>
 				<thead>
 					<tr>
-						<th>Student</th>
-						<th>Total</th>
-						<th>Passed</th>
-						<th>Failed</th>
-						<th>Compile</th>
-						<th>Runtime</th>
-						<th>Diff</th>
-						<th>Missing</th>
+						<th scope="col">Student</th>
+						<th scope="col">Total</th>
+						<th scope="col">Passed</th>
+						<th scope="col">Failed</th>
+						<th scope="col">Compile</th>
+						<th scope="col">Runtime</th>
+						<th scope="col">Diff</th>
+						<th scope="col">Missing</th>
 					</tr>
 				</thead>
 				<tbody id="student-summary"></tbody>
@@ -189,15 +206,16 @@ templ summarySection() {
 		<h3>Summary by exercise</h3>
 		<div class="table-scroll">
 			<table class="summary-table">
+				<caption>Pass and failure summary for each exercise</caption>
 				<thead>
 					<tr>
-						<th>Exercise</th>
-						<th>Students</th>
-						<th>All pass</th>
-						<th>Partial</th>
-						<th>All fail</th>
-						<th>Compile fail</th>
-						<th>Not submitted</th>
+						<th scope="col">Exercise</th>
+						<th scope="col">Students</th>
+						<th scope="col">All pass</th>
+						<th scope="col">Partial</th>
+						<th scope="col">All fail</th>
+						<th scope="col">Compile fail</th>
+						<th scope="col">Not submitted</th>
 					</tr>
 				</thead>
 				<tbody id="exercise-summary"></tbody>

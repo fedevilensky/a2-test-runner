@@ -10,8 +10,10 @@ function toggleTheme() {
 function updateThemeButton() {
   const dark = document.documentElement.getAttribute('data-theme') === 'dark';
   const button = document.getElementById('theme-toggle');
+  if (!button) return;
   button.textContent = dark ? '☀️' : '🌙';
   button.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+  button.setAttribute('aria-pressed', dark ? 'true' : 'false');
 }
 updateThemeButton();
 const $ = id => document.getElementById(id);
@@ -53,6 +55,7 @@ function addStudent(path) {
       [['', 'Inherit standard'], ...['c++11', 'c++14', 'c++17', 'c++20', 'c++23'].map(x => [x, x])],
       '');
   std.className = 'std';
+  std.setAttribute('aria-label', `C++ standard override for ${path}`);
   const opt = selectHTML(
       [
         ['', 'Inherit optimization'], ['default', 'Compiler default'],
@@ -60,9 +63,11 @@ function addStudent(path) {
       ],
       '');
   opt.className = 'opt';
+  opt.setAttribute('aria-label', `Optimization override for ${path}`);
   const extra = document.createElement('textarea');
   extra.placeholder = 'Additional arguments, one per line';
   extra.className = 'extra';
+  extra.setAttribute('aria-label', `Additional flags override for ${path}`);
   const override = document.createElement('label'), cb = document.createElement('input');
   cb.type = 'checkbox';
   cb.className = 'override-extra';

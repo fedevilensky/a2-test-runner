@@ -26,5 +26,11 @@ templ ThemeInit() {
 }
 
 templ ThemeButton() {
-	<button id="theme-toggle" onclick="toggleTheme()">🌙</button>
+	<button
+		type="button"
+		id="theme-toggle"
+		onclick="toggleTheme()"
+		aria-label="Switch to dark theme"
+		title="Switch theme"
+	>🌙</button>
 }
